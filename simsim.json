@@ -1,0 +1,46 @@
+{
+  "title": "뽀득뽀득",
+  "description": "첫눈 온 숲속 공터에서 눈을 굴려 눈사람을 만드는 1인칭 게임. 걸으면 눈덩이가 굴러가며 커지고, 같은 자리를 여러 번 굴리면 흙이 드러나요. 두 덩이를 쌓으면 당근 코, 목도리, 나뭇가지, 나뭇잎으로 꾸밀 수 있어요. 눈사람은 크기를 바꿔 여러 개 만들 수 있어요.",
+  "author": "심심풀이",
+  "category": "황당",
+  "emoji": "⛄",
+  "thumbnail": "thumbnail.jpg",
+  "flags": {
+    "short": false,
+    "zero": true
+  },
+  "controls": "W·S 걷기 · A·D 돌기 · Space(클릭) 하기 · 꾸미기는 눈사람을 마우스로 눌러 붙이기 · P 사진 / 모바일: 스틱 + 버튼",
+  "repo": "https://github.com/simsim-arcade/snowman",
+  "i18n": {
+    "en": {
+      "title": "Snowpal",
+      "description": "A first-person game in a snowy forest clearing: roll snow into a snowman. Walk and the ball rolls and grows; roll the same spot a few times and the dirt shows through. Stack two balls, then decorate with a carrot nose, scarf, twigs and leaves. Build as many as you like, tiny or huge.",
+      "controls": "W·S walk · A·D turn · Space (click) to act · Decorate by clicking the snowman · P photo / Mobile: stick + button",
+      "author": "SimsimPuri"
+    },
+    "ja": {
+      "title": "ぎゅっぎゅっ雪だるま",
+      "description": "初雪の森の空き地で雪を転がして雪だるまを作る一人称ゲーム。歩くと雪玉が転がって大きくなり、同じ所を何度も転がすと土が見えてきます。二つ重ねたら、にんじんの鼻やマフラー、小枝、落ち葉で飾りつけ。 大きさを変えて何体でも作れます。",
+      "controls": "W·Sで歩く · A·Dで向きを変える · Space(クリック)で操作 · 雪だるまをクリックして飾る · P 写真",
+      "author": "シムシムプリ"
+    },
+    "zh": {
+      "title": "嘎吱嘎吱堆雪人",
+      "description": "在初雪覆盖的林间空地上滚雪球、堆雪人的第一人称游戏。走动时雪球会边滚边变大，同一处滚上几次就会露出泥土。叠好两个雪球后，可以用胡萝卜鼻子、围巾、树枝和落叶来装扮。 大小随意，想堆几个就堆几个。",
+      "controls": "W·S 行走 · A·D 转向 · Space(点击)操作 · 点击雪人来装扮 · P 拍照",
+      "author": "SimsimPuri"
+    },
+    "fr": {
+      "title": "Bonhomme de neige",
+      "description": "Un jeu à la première personne dans une clairière enneigée : roulez la neige pour faire un bonhomme. En marchant, la boule roule et grossit ; repassez au même endroit et la terre apparaît. Empilez deux boules, puis décorez avec un nez en carotte, une écharpe, des brindilles et des feuilles. Faites-en autant que vous voulez, petits ou géants.",
+      "controls": "W·S marcher · A·D tourner · Espace (clic) pour agir · Cliquez sur le bonhomme pour décorer · P photo",
+      "author": "SimsimPuri"
+    },
+    "de": {
+      "title": "Schneemann bauen",
+      "description": "Ein Ego-Spiel auf einer verschneiten Waldlichtung: Roll den Schnee zu einem Schneemann. Beim Gehen rollt die Kugel und wächst; rollst du mehrmals über dieselbe Stelle, kommt die Erde zum Vorschein. Zwei Kugeln stapeln und dann mit Karottennase, Schal, Zweigen und Blättern schmücken. Bau so viele, wie du willst – winzig oder riesig.",
+      "controls": "W·S gehen · A·D drehen · Leertaste (Klick) zum Handeln · Zum Schmücken den Schneemann anklicken · P Foto",
+      "author": "SimsimPuri"
+    }
+  }
+}
