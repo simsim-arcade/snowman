@@ -7,3 +7,4 @@ dev/
 # 화면 녹화 · 영상
 *.mov
 *.mp4
+.vercel
