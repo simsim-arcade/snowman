@@ -42,6 +42,14 @@ export class Input {
       const l = this.looks.get(e.pointerId);
       if (!l) { if (e.pointerType === 'mouse') this.cb.onHover(e.clientX, e.clientY); return; }
       const dx = e.clientX - l.x, dy = e.clientY - l.y;
+      // 두 손가락: 벌리고 오므려 가까이/멀리 (둘러보기는 안 함)
+      if (this.looks.size === 2) {
+        const o = [...this.looks.values()].find(q => q !== l);
+        const before = Math.hypot(l.x - o.x, l.y - o.y), after = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+        this.zoom -= (after - before) * 4;
+        l.x = e.clientX; l.y = e.clientY; l.moved += 99;
+        return;
+      }
       l.x = e.clientX; l.y = e.clientY; l.moved += Math.abs(dx) + Math.abs(dy);
       if (l.moved > 8) {
         const k = isTouch ? 0.005 : 0.004;

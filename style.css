@@ -60,6 +60,7 @@ body.touch .action { font-size: 17px; padding: 16px 24px; }
 body.touch .action kbd, body.touch .keys { display: none; }
 body.touch .sub { white-space: normal; max-width: 200px; text-align: right; border-radius: 14px; }
 body.touch .steps { font-size: 12px; min-width: 0; padding: 10px 12px; }
+@media (max-width: 640px) { .toast { top: calc(60px + env(safe-area-inset-top)); white-space: normal; max-width: calc(100vw - 40px); width: max-content; text-align: center; border-radius: 16px; } }
 body.touch .steps li:not(.now):not(.more) { display: none; }
 
 /* 꾸미기 */
@@ -96,3 +97,9 @@ body.shooting #hud { visibility: hidden; }
 
 .chip[hidden] { display: none; }
 body.decorating .toast { top: calc(62px + env(safe-area-inset-top)); }
+@media (max-height: 500px) and (min-width: 641px) {
+  .palette { grid-template-columns: repeat(9, 62px); gap: 5px; padding: 6px; bottom: calc(8px + env(safe-area-inset-bottom)); border-radius: 18px; }
+  .palette img, .palette .ico { width: 40px; height: 40px; }
+  .palette button { font-size: 11px; padding: 3px 2px 5px; border-radius: 12px; }
+  .decorHint { top: auto; bottom: calc(86px + env(safe-area-inset-bottom)); font-size: 12px; padding: 6px 13px; }
+}

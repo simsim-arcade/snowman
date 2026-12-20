@@ -398,7 +398,9 @@ function updateBalls(dt) {
   camRight.set(1, 0, 0).applyQuaternion(camera.quaternion); camUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
   for (const b of balls.balls) {
     if (b.state === 'carried') {
-      const want = camera.position.clone().addScaledVector(camFwd, 0.42 + b.r * 1.25).addScaledVector(camUp, -0.05 - b.r * 0.42);   // 손이 화면 안에 보이게
+      // 손이 화면 안에 보이게. 세로 화면(폰)에선 화면이 좁아 공이 앞을 다 가리니 더 아래 · 조금 멀리 듦
+      const pf = THREE.MathUtils.clamp((1 - camera.aspect) / 0.5, 0, 1);
+      const want = camera.position.clone().addScaledVector(camFwd, 0.42 + b.r * (1.25 + 0.55 * pf)).addScaledVector(camUp, -0.05 - b.r * (0.42 + 0.75 * pf));
       const k = 1 - Math.exp(-14 * dt);
       b.x += (want.x - b.x) * k; b.y += (want.y - b.y) * k; b.z += (want.z - b.z) * k;
     } else if (b.state === 'stacked' && b.below) {
@@ -583,15 +585,12 @@ const ray = new THREE.Raycaster();
 function enterDecor() {
   const base = act.near && act.near.above ? act.near : snowmanBase();
   if (!base) return;
+  input.takeZoom();
   const all = stackOf(base), top = all.at(-1);
   const ground = field.heightAt(base.x, base.z);
   const h = top.y + top.r * 1.35 - ground;
   decor.base = base;
-  decor.center.set(base.x, ground + h * 0.4, base.z);   // 아래 팔레트에 가리지 않게 살짝 위로 보이게
-  const vFov = THREE.MathUtils.degToRad(camera.fov) / 2;
-  const hFov = Math.atan(Math.tan(vFov) * camera.aspect);
-  decor.dist = Math.max((h * 0.5 + 0.25) / Math.tan(vFov), (base.r + 0.12) / Math.tan(hFov)) + base.r;
-  decor.minDist = decor.dist * 0.6;   // 아주 작은 눈사람은 더 가까이 볼 수 있게
+  decor.center.set(base.x, ground + h * 0.5, base.z);
   decor.yaw = Math.atan2(player.x - base.x, player.z - base.z);
   decor.pitch = 0.12;
   act.mode = 'decor';
@@ -601,12 +600,29 @@ function enterDecor() {
   canvas.classList.add('decor');
   input.stickEnabled = false; input.releaseStick();
   decorHint.textContent = t(isTouch ? 'decorHintTouch' : 'decorHint');
+  // 팔레트 · 위 버튼에 가리지 않는 빈 자리에 눈사람이 꽉 차게
+  const frac = decorFrame();
+  const vFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * frac);
+  const hFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+  decor.dist = Math.max(h * 0.5 * 1.12 / Math.tan(vFov), (base.r + 0.12) / Math.tan(hFov)) + base.r * 0.8;
+  decor.minDist = decor.dist * 0.6;   // 아주 작은 눈사람은 더 가까이 볼 수 있게
   selectTool(decor.tool);
   updateUndoBtn();
   audio?.pick();
 }
+// 꾸미기 화면: 화면 위 버튼과 아래 팔레트 사이 빈 칸의 가운데가 카메라 중심이 되게 시야를 옮김. 빈 칸 높이 비율을 돌려줌
+function decorFrame() {
+  const H = innerHeight, W = innerWidth;
+  const topBar = document.querySelector('.decorTop').getBoundingClientRect(), pal = paletteEl.getBoundingClientRect(), hint = decorHint.getBoundingClientRect();
+  let top = topBar.bottom + 6, bottom = pal.top - 6;
+  if (hint.height) { if (hint.top > H / 2) bottom = Math.min(bottom, hint.top - 4); else top = Math.max(top, hint.bottom + 4); }
+  if (bottom - top < H * 0.35) { top = 0; bottom = H; }
+  camera.setViewOffset(W, H, 0, H / 2 - (top + bottom) / 2, W, H);
+  return (bottom - top) / H;
+}
 function exitDecor() {
   clearPreview();
+  camera.clearViewOffset();
   const base = decor.base;
   act.mode = 'idle';
   // 눈사람 앞에 서서 바라봄
@@ -849,13 +865,29 @@ addEventListener('keydown', e => {
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.fov = fovFor(camera.aspect); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
   snowfall?.resize(); puffs?.resize();
+  if (act.mode === 'decor') decorFrame();
 });
 
 // ── 루프 ──
 const clock = new THREE.Clock();
+// 느린 기기면 해상도를 조금씩 낮춤 (2초 평균이 40fps 아래일 때)
+const perf = { t: 0, n: 0, ratio: renderer.getPixelRatio() };
+function adaptQuality(raw) {
+  if (!started || paused || document.hidden || raw > 0.25) return;
+  perf.t += raw; perf.n++;
+  if (perf.t < 2) return;
+  const avg = perf.t / perf.n; perf.t = 0; perf.n = 0;
+  if (avg > 1 / 40 && perf.ratio > 0.85) {
+    perf.ratio = Math.max(0.85, perf.ratio - 0.25);
+    renderer.setPixelRatio(perf.ratio); renderer.setSize(innerWidth, innerHeight);
+  }
+}
+
 function frame() {
   requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const raw = clock.getDelta();
+  const dt = Math.min(raw, 0.05);
+  adaptQuality(raw);
   if (ready) {
     act.rollSpeed = 0;
     const playing = started && !paused;
